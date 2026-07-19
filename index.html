@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MongoDBに保存された連絡先をVue 3で表示する第15回レポート">
+    <title>連絡先一覧 | 第15回レポート</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div id="app" v-cloak>
+      <header class="site-header">
+        <div class="header-inner">
+          <p class="course-name">JavaScriptフレームワークによるWebプログラミング</p>
+          <h1>連絡先一覧</h1>
+          <p class="header-copy">MongoDBのデータを、Express APIを通して表示しています。</p>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <section class="table-card" aria-labelledby="contact-heading">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">CONTACTS</p>
+              <h2 id="contact-heading">登録データ</h2>
+              <p class="record-count" aria-live="polite">
+                {{ statusText }}
+              </p>
+            </div>
+            <button type="button" class="reload-button" :disabled="loading" @click="loadNotes">
+              {{ loading ? "更新中..." : "再読み込み" }}
+            </button>
+          </div>
+
+          <div v-if="errorMessage" class="error-message" role="alert">
+            <strong>データを読み込めませんでした。</strong>
+            <span>{{ errorMessage }}</span>
+          </div>
+
+          <div v-else class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">mail</th>
+                  <th scope="col">tel</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in items" :key="item._id || item.mail">
+                  <td data-label="Name">{{ item.name }}</td>
+                  <td data-label="mail"><a :href="`mailto:${item.mail}`">{{ item.mail }}</a></td>
+                  <td data-label="tel">{{ item.tel }}</td>
+                </tr>
+                <tr v-if="!loading && items.length === 0">
+                  <td class="empty-message" colspan="3">表示できるデータがありません。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p v-if="lastUpdated" class="updated-at">最終取得成功 {{ lastUpdated }}</p>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://unpkg.com/vue@3.5.40/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.18.1/dist/axios.min.js"></script>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
